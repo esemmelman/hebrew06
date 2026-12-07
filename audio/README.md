@@ -55,3 +55,5 @@ Build syllable filenames from the consonant prefix and vowel ending, followed by
 | Tzerai | `ay` |
 | Kubutz, Shuruk | `oo` |
 | Holam, Holam Male, Kamatz Katan, Hataf Kamatz | `oh` |
+
+Final Khaf with Kamatz uses `chah.mp3`. For Final Khaf with silent Sheva, record just the throaty consonant and save it as `ch.mp3`.

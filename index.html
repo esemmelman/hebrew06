@@ -181,7 +181,10 @@
     const allVowels = [...vowelsThroughKubutz, ...remainingVowels];
     laterGroups.forEach(group => addLetterGroup(group, allVowels));
     const finalForms = [
-      ['ך', 'Final Khaf'], ['ם', 'Final Mem'], ['ן', 'Final Nun'], ['ף', 'Final Fe'], ['ץ', 'Final Tsadi']
+      ['ך', 'Final Khaf'],
+      ['ך\u05b8', 'Final Khaf with Kamatz', null, 'practice'],
+      ['ך\u05b0', 'Final Khaf with Silent Sheva', null, 'practice'],
+      ['ם', 'Final Mem'], ['ן', 'Final Nun'], ['ף', 'Final Fe'], ['ץ', 'Final Tsadi']
     ];
     addSection('Final letters', finalForms);
     addSection('Final letters practice', shuffled([...finalForms, ...finalForms]));
@@ -206,11 +209,11 @@
       Aleph: '', Bet: 'b', Vet: 'v', Gimmel: 'g', Daled: 'd', Heh: 'h',
       Vav: 'v', Zayin: 'z', Chet: 'ch', Tet: 't', Yud: 'y', Kaf: 'k', Khaf: 'ch',
       Lamed: 'l', Mem: 'm', Nun: 'n', Samekh: 's', Ayin: '', Pe: 'p', Fe: 'f',
-      Tsadi: 'ts', Qof: 'k', Resh: 'r', Shin: 'sh', Sin: 's', Tav: 't'
+      Tsadi: 'ts', Qof: 'k', Resh: 'r', Shin: 'sh', Sin: 's', Tav: 't', 'Final Khaf': 'ch'
     };
     const vowelSounds = {
       Kamatz: 'ah', Patach: 'ah', Segol: 'eh', Chiriq: 'ee', Tzerai: 'ay', Kubutz: 'oo',
-      Holam: 'oh', 'Holam Male': 'oh', Shuruk: 'oo', Sheva: 'eh',
+      Holam: 'oh', 'Holam Male': 'oh', Shuruk: 'oo', Sheva: 'eh', 'Silent Sheva': '',
       'Kamatz Katan': 'oh', 'Hataf Patach': 'ah', 'Hataf Segol': 'eh', 'Hataf Kamatz': 'oh'
     };
     let playbackId = 0;
@@ -268,7 +271,7 @@
       Shin: 'Shin — “sh” as in “ship.”',
       Sin: 'Sin — “s” as in “sun.”',
       Tav: 'Tav — “t” as in “top.”',
-      'Final Khaf': 'Final Khaf — Khaf at the end of a word. A throaty “ch,” as in “Bach.”',
+      'Final Khaf': 'Final Khaf — Khaf at the end of a word. With Kamatz it sounds like “kha,” as in לְךָ (lekha). With silent Sheva it ends in “kh,” as in מֶלֶךְ (melekh).',
       'Final Mem': 'Final Mem — Mem at the end of a word. “m” as in “moon.”',
       'Final Nun': 'Final Nun — Nun at the end of a word. “n” as in “nest.”',
       'Final Fe': 'Final Fe — Fe at the end of a word. “f” as in “fish.”',
@@ -283,6 +286,7 @@
       'Holam Male': 'Holam Male — Vav with a dot above it, pronounced “oh” as in “go.”',
       Shuruk: 'Shuruk — Vav with a dot inside it, pronounced “oo” as in “food.”',
       Sheva: 'Sheva — a short “eh” in these examples. It can also be silent in words.',
+      'Silent Sheva': 'Silent Sheva — the two dots on final Khaf add no vowel sound.',
       'Kamatz Katan': 'Kamatz Katan — “oh” as in “go.” Some texts use the same mark as Kamatz.',
       'Hataf Patach': 'Hataf Patach — a short “ah” as in “father.”',
       'Hataf Segol': 'Hataf Segol — a short “eh” as in “bed.”',
