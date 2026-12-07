@@ -89,9 +89,17 @@
     }
     function samplePairs(cards) {
       const pairs = cards.flatMap(first =>
-        cards.filter(second => canPair(first, second)).map(second => pairCard(first, second))
+        cards.filter(second => canPair(first, second)).map(second => [first, second])
       );
-      return shuffled(pairs).slice(0, 12);
+      const randomized = shuffled(pairs);
+      const byVowel = new Map();
+      for (const pair of randomized) {
+        const vowel = pair[0][5];
+        if (!byVowel.has(vowel)) byVowel.set(vowel, pair);
+      }
+      const coverage = [...byVowel.values()];
+      const extra = randomized.filter(pair => !coverage.includes(pair)).slice(0, Math.max(0, 12 - coverage.length));
+      return shuffled([...coverage, ...extra]).map(([first, second]) => pairCard(first, second));
     }
     function reviewPairs(cards, group, vowels = []) {
       const letterOrder = shuffled(group);
@@ -132,31 +140,26 @@
       ['Ayin - Tsadi', [['ע', 'Ayin'], ['פּ', 'Pe'], ['פ', 'Fe'], ['צ', 'Tsadi']]],
       ['Qof - Tav', [['ק', 'Qof'], ['ר', 'Resh'], ['שׁ', 'Shin'], ['שׂ', 'Sin'], ['ת', 'Tav']]]
     ];
-    function addLetterGroup([title, group]) {
-      const cards = vowelCards(group, openingVowels);
+    const [hehChet, tetYud, kafLamed, ...laterGroups] = letterGroups;
+    function addLetterGroup([title, group], vowels) {
+      const cards = vowelCards(group, vowels);
       addSection(title, group);
       addSection(`${title} practice`, shuffled([...group, ...group]));
       addSection(`${title} combined practice`, shuffled(cards));
       addSection(`${title} two letter practice`, samplePairs(cards));
     }
-    letterGroups.slice(0, 2).forEach(addLetterGroup);
+    addLetterGroup(hehChet, openingVowels);
+    addLetterGroup(tetYud, openingVowels);
 
     const chiriqToKubutz = [['\u05b4', 'Chiriq'], ['\u05b5', 'Tzerai'], ['\u05bb', 'Kubutz']];
     const aleph = openingLetters.slice(0, 1);
+    const vowelsThroughKubutz = [...openingVowels, ...chiriqToKubutz];
     const firstVowelExamples = vowelCards(aleph, chiriqToKubutz);
     addSection('Chiriq - Tzerai - Kubutz', firstVowelExamples);
-    addSection('Chiriq - Tzerai - Kubutz practice', shuffled([...firstVowelExamples, ...firstVowelExamples]));
+    addSection('Chiriq - Tzerai - Kubutz practice', shuffled(vowelCards(aleph, vowelsThroughKubutz)));
+    addLetterGroup(kafLamed, vowelsThroughKubutz);
 
-    letterGroups.slice(2).forEach(addLetterGroup);
-    const finalForms = [
-      ['ך', 'Final Khaf'], ['ם', 'Final Mem'], ['ן', 'Final Nun'], ['ף', 'Final Fe'], ['ץ', 'Final Tsadi']
-    ];
-    addSection('Final letters', finalForms);
-    addSection('Final letters practice', shuffled([...finalForms, ...finalForms]));
     const alphabet = [...openingLetters, ...letterGroups.flatMap(([, group]) => group)];
-    const alphabetCards = vowelCards(alphabet, openingVowels);
-    addSection('Aleph - Tav two letter practice', reviewPairs(alphabetCards, alphabet));
-
     const vowelCarrierExamples = alphabet.map(([, name]) => name).filter(name => name !== 'Vav');
     const remainingVowels = [
       ['\u05b9', 'Holam'],
@@ -173,13 +176,19 @@
       return vowelCards(example, [vowel]);
     });
     addSection('Holam - Hataf Kamatz', vowelExamples);
-    addSection('Holam - Hataf Kamatz practice', shuffled([...vowelExamples, ...vowelExamples]));
-    const newVowels = [...chiriqToKubutz, ...remainingVowels];
-    const newVowelCards = vowelCards(alphabet, newVowels);
-    addSection('All letters with new vowels', shuffled(newVowelCards));
-    addSection('Two letters with all vowels', reviewPairs(
-      [...alphabetCards, ...newVowelCards], alphabet, [...openingVowels, ...newVowels]
-    ));
+    addSection('Holam - Hataf Kamatz practice', shuffled([...vowelCards(aleph, vowelsThroughKubutz), ...vowelExamples]));
+
+    const allVowels = [...vowelsThroughKubutz, ...remainingVowels];
+    laterGroups.forEach(group => addLetterGroup(group, allVowels));
+    const finalForms = [
+      ['ך', 'Final Khaf'], ['ם', 'Final Mem'], ['ן', 'Final Nun'], ['ף', 'Final Fe'], ['ץ', 'Final Tsadi']
+    ];
+    addSection('Final letters', finalForms);
+    addSection('Final letters practice', shuffled([...finalForms, ...finalForms]));
+    const alphabetCards = vowelCards(alphabet, allVowels);
+    addSection('Aleph - Tav two letter practice', reviewPairs(alphabetCards, alphabet, allVowels));
+    addSection('All letters with all vowels', shuffled(alphabetCards));
+    addSection('Two letters with all vowels', reviewPairs(alphabetCards, alphabet, allVowels));
     function updateSection() {
       const starts = [...sections.options].map(option => Number(option.value));
       sections.selectedIndex = starts.findLastIndex(start => start <= index);
