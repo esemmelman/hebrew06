@@ -26,11 +26,32 @@ Build syllable filenames from the consonant prefix and vowel ending, followed by
 | ח | `ch` | `chet.mp3` |
 | ט | `t` | `tet.mp3` |
 | י | `y` | `yud.mp3` |
+| כּ | `k` | `kaf.mp3` |
+| כ | `ch` | `khaf.mp3` |
+| ל | `l` | `lamed.mp3` |
+| מ | `m` | `mem.mp3` |
+| נ | `n` | `nun.mp3` |
+| ס | `s` | `samekh.mp3` |
+| ע | none | `ayin.mp3` |
+| פּ | `p` | `pe.mp3` |
+| פ | `f` | `fe.mp3` |
+| צ | `ts` | `tsadi.mp3` |
+| ק | `k` | `qof.mp3` |
+| ר | `r` | `resh.mp3` |
+| שׁ | `sh` | `shin.mp3` |
+| שׂ | `s` | `sin.mp3` |
+| ת | `t` | `tav.mp3` |
+| ך | — | `final-khaf.mp3` |
+| ם | — | `final-mem.mp3` |
+| ן | — | `final-nun.mp3` |
+| ף | — | `final-fe.mp3` |
+| ץ | — | `final-tsadi.mp3` |
 
 | Vowel | Ending |
 | --- | --- |
-| Kamatz, Patach | `ah` |
-| Segol | `eh` |
+| Kamatz, Patach, Hataf Patach | `ah` |
+| Segol, sounded Sheva, Hataf Segol | `eh` |
 | Chiriq | `ee` |
 | Tzerai | `ay` |
-| Kubutz | `oo` |
+| Kubutz, Shuruk | `oo` |
+| Holam, Holam Male, Kamatz Katan, Hataf Kamatz | `oh` |
