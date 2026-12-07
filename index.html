@@ -10,7 +10,8 @@
     :root { --lesson-height: 100vh; }
     body { perspective: 1800px; }
     .page { position: absolute; inset: 0; display: grid; place-items: center; background: #dce7df; backface-visibility: hidden; }
-    .page::before { content: ''; position: absolute; width: min(86vw, calc(var(--lesson-height) * 0.86)); height: min(82vw, calc(var(--lesson-height) * 0.82)); background: white; border: 2px solid #ff1616; box-shadow: 2px 3px 5px #0004; pointer-events: none; }
+    .frame { position: absolute; width: min(86vw, calc(var(--lesson-height) * 0.86)); height: min(82vw, calc(var(--lesson-height) * 0.82)); background: white; border: 2px solid #ff1616; box-shadow: 2px 3px 5px #0004; }
+    body:has(#next:not([hidden])) .frame { cursor: pointer; }
     .letter { position: relative; font-family: 'Times New Roman', 'Noto Serif Hebrew', serif; font-size: min(62vw, calc(var(--lesson-height) * 0.62)); line-height: 1.2; color: #111; }
     .letter.vowel { width: min(44vw, calc(var(--lesson-height) * 0.44)); height: min(44vw, calc(var(--lesson-height) * 0.44)); }
     .letter.vowel svg { display: block; width: 100%; height: 100%; fill: #111; stroke: none; }
@@ -45,7 +46,7 @@
   </style>
 </head>
 <body>
-  <main id="book" aria-live="polite"><div class="page"><span class="letter" lang="he" aria-label="Aleph">א</span></div></main>
+  <main id="book" aria-live="polite"><div class="page"><div class="frame" aria-hidden="true"></div><span class="letter" lang="he" aria-label="Aleph">א</span></div></main>
   <button id="back" aria-label="Previous page" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 16H5m10-10L5 16l10 10"/></svg></button>
   <button id="beginning" aria-label="Return to beginning" hidden><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M18 6L8 16l10 10M32 6L22 16l10 10"/></svg></button>
   <button id="next" aria-label="Next letter"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h22M17 6l10 10-10 10"/></svg></button>
@@ -322,6 +323,7 @@
       const outgoing = book.firstElementChild;
       const incoming = document.createElement('div');
       incoming.className = 'page';
+      incoming.append(outgoing.querySelector('.frame').cloneNode());
       const letter = document.createElement('span');
       letter.className = 'letter';
       if (letters[target][3] === 'practice') letter.classList.add('practice');
@@ -395,11 +397,7 @@
     }
     function animatePage(page, direction, finish) {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
-      const frameStyle = getComputedStyle(page, '::before');
-      const width = parseFloat(frameStyle.width), height = parseFloat(frameStyle.height);
-      const pageBounds = page.getBoundingClientRect();
-      const originX = pageBounds.left + (pageBounds.width - width) / 2;
-      const originY = pageBounds.top + (pageBounds.height - height) / 2;
+      const { width, height, left: originX, top: originY } = page.querySelector('.frame').getBoundingClientRect();
       const ratio = Math.min(devicePixelRatio || 1, 2);
       const texture = document.createElement('canvas');
       texture.width = Math.round(width * ratio);
@@ -521,6 +519,9 @@
     back.addEventListener('click', () => turn(-1));
     beginning.addEventListener('click', () => { if (index > 0) turn(-index); });
     next.addEventListener('click', () => turn(1));
+    book.addEventListener('click', event => {
+      if (event.target.classList.contains('frame')) turn(1);
+    });
     enableSound(book.firstElementChild.querySelector('.letter'), 'Aleph');
     document.getElementById('sound-close').addEventListener('click', () => {
       hideSound();
