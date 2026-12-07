@@ -132,13 +132,22 @@
       ['Ayin - Tsadi', [['ע', 'Ayin'], ['פּ', 'Pe'], ['פ', 'Fe'], ['צ', 'Tsadi']]],
       ['Qof - Tav', [['ק', 'Qof'], ['ר', 'Resh'], ['שׁ', 'Shin'], ['שׂ', 'Sin'], ['ת', 'Tav']]]
     ];
-    for (const [title, group] of letterGroups) {
+    function addLetterGroup([title, group]) {
       const cards = vowelCards(group, openingVowels);
       addSection(title, group);
       addSection(`${title} practice`, shuffled([...group, ...group]));
       addSection(`${title} combined practice`, shuffled(cards));
       addSection(`${title} two letter practice`, samplePairs(cards));
     }
+    letterGroups.slice(0, 2).forEach(addLetterGroup);
+
+    const chiriqToKubutz = [['\u05b4', 'Chiriq'], ['\u05b5', 'Tzerai'], ['\u05bb', 'Kubutz']];
+    const aleph = openingLetters.slice(0, 1);
+    const firstVowelExamples = vowelCards(aleph, chiriqToKubutz);
+    addSection('Chiriq - Tzerai - Kubutz', firstVowelExamples);
+    addSection('Chiriq - Tzerai - Kubutz practice', shuffled([...firstVowelExamples, ...firstVowelExamples]));
+
+    letterGroups.slice(2).forEach(addLetterGroup);
     const finalForms = [
       ['ך', 'Final Khaf'], ['ם', 'Final Mem'], ['ן', 'Final Nun'], ['ף', 'Final Fe'], ['ץ', 'Final Tsadi']
     ];
@@ -148,7 +157,6 @@
     const alphabetCards = vowelCards(alphabet, openingVowels);
     addSection('Aleph - Tav two letter practice', reviewPairs(alphabetCards, alphabet));
 
-    const chiriqToKubutz = [['\u05b4', 'Chiriq'], ['\u05b5', 'Tzerai'], ['\u05bb', 'Kubutz']];
     const vowelCarrierExamples = alphabet.map(([, name]) => name).filter(name => name !== 'Vav');
     const remainingVowels = [
       ['\u05b9', 'Holam'],
@@ -160,11 +168,6 @@
       ['\u05b1', 'Hataf Segol', null, ['Aleph', 'Heh', 'Chet', 'Ayin']],
       ['\u05b3', 'Hataf Kamatz', null, ['Aleph', 'Heh', 'Chet', 'Ayin']]
     ];
-    const aleph = openingLetters.slice(0, 1);
-    const firstVowelExamples = vowelCards(aleph, chiriqToKubutz);
-    addSection('Chiriq - Tzerai - Kubutz', firstVowelExamples);
-    addSection('Chiriq - Tzerai - Kubutz practice', shuffled([...firstVowelExamples, ...firstVowelExamples]));
-
     const vowelExamples = remainingVowels.flatMap(vowel => {
       const example = vowel[1] === 'Sheva' ? [['ל', 'Lamed']] : aleph;
       return vowelCards(example, [vowel]);
