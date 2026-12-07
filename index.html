@@ -295,7 +295,7 @@
       book.querySelectorAll('.letter').forEach(glyph => glyph.setAttribute('aria-expanded', 'false'));
     }
     function showSound(glyph, name) {
-      if (turning) return;
+      finishPageFlip?.();
       if (!sound.hidden) { hideSound(); return; }
       soundText.replaceChildren();
       const names = [...new Set(name.split(/, then | with /))];
@@ -324,14 +324,12 @@
       });
     }
     let index = 0;
-    let turning = false;
-    let pendingSection = null;
+    let finishPageFlip;
     function turn(direction) {
+      finishPageFlip?.();
       const target = index + direction;
-      if (turning || target === index || target < 0 || target >= letters.length) return;
+      if (target === index || target < 0 || target >= letters.length) return;
       hideSound();
-      turning = true;
-      back.disabled = beginning.disabled = next.disabled = true;
       const outgoing = book.firstElementChild;
       const incoming = document.createElement('div');
       incoming.className = 'page';
@@ -363,21 +361,16 @@
       book.prepend(incoming);
       centerGlyph(letter);
       outgoing.setAttribute('aria-hidden', 'true');
-      animatePage(outgoing, direction, () => {
+      outgoing.inert = true;
+      index = target;
+      back.hidden = index === 0;
+      beginning.hidden = index === 0;
+      next.hidden = index === letters.length - 1;
+      updateSection();
+      if (document.activeElement.hidden) (direction > 0 ? back : next).focus();
+      finishPageFlip = animatePage(outgoing, direction, () => {
         outgoing.remove();
-        index = target;
-        back.hidden = index === 0;
-        beginning.hidden = index === 0;
-        next.hidden = index === letters.length - 1;
-        back.disabled = beginning.disabled = next.disabled = false;
-        updateSection();
-        turning = false;
-        if (pendingSection !== null) {
-          const destination = pendingSection;
-          pendingSection = null;
-          turn(destination - index);
-        }
-        if (document.activeElement.hidden) (direction > 0 ? back : next).focus();
+        finishPageFlip = undefined;
       });
     }
     function glyphBaseline(glyph) {
@@ -455,6 +448,12 @@
       const ctx = sheet.getContext('2d');
       const strips = 100, step = width / strips;
       const started = performance.now();
+      let animationFrame = requestAnimationFrame(frame);
+      function complete() {
+        cancelAnimationFrame(animationFrame);
+        sheet.remove();
+        finish();
+      }
       function frame(now) {
         const progress = Math.min((now - started) / 2800, 1);
         ctx.setTransform(ratio, 0, 0, ratio, originX * ratio, originY * ratio);
@@ -518,16 +517,12 @@
           ctx.stroke();
         }
         }
-        if (progress < 1) requestAnimationFrame(frame);
-        else { sheet.remove(); finish(); }
+        if (progress < 1) animationFrame = requestAnimationFrame(frame);
+        else complete();
       }
-      requestAnimationFrame(frame);
+      return complete;
     }
-    sections.addEventListener('change', () => {
-      const destination = Number(sections.value);
-      if (turning) pendingSection = destination;
-      else turn(destination - index);
-    });
+    sections.addEventListener('change', () => turn(Number(sections.value) - index));
     back.addEventListener('click', () => turn(-1));
     beginning.addEventListener('click', () => { if (index > 0) turn(-index); });
     next.addEventListener('click', () => turn(1));
